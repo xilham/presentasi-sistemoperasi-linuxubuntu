@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentasi Sistem Operasi: Linux Ubuntu 26.04 LTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FAF6EE;
+      --cream-dark: #F1E9DA;
+      --ivory: #FFFDF9;
+      --ink: #18181B;
+      --ink-muted: #52525B;
+      --ubuntu: #E95420;
+      --ubuntu-tint: #FFEAE2;
+      --sage: #2D936C;
+      --sage-tint: #E2F4EC;
+      --cobalt: #2563EB;
+      --cobalt-tint: #E5EEFF;
+      --amber: #F4B400;
+      --amber-tint: #FFF5D1;
+      --border: 2px solid var(--ink);
+      --shadow: 4px 4px 0px var(--ink);
+      --shadow-sm: 2px 2px 0px var(--ink);
+      --shadow-lg: 6px 6px 0px var(--ink);
+      --radius: 12px;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--cream);
+      background-image: radial-gradient(#D5CCBC 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: var(--cream-dark);
+      border-bottom: 2px solid var(--ink);
+      z-index: 120;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 9%;
+      background: var(--ubuntu);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: fixed;
+      top: 18px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .dot-ubuntu {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ubuntu);
+      border: 1.5px solid var(--ink);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .index-toggle {
+      cursor: pointer;
+      background: var(--amber-tint);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .index-toggle:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    /* Slides Container */
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 74px 48px 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: auto 0;
+    }
+
+    /* Typography */
+    .section-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--ubuntu);
+      color: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .section-tag.sage { background: var(--sage); }
+    .section-tag.cobalt { background: var(--cobalt); }
+    .section-tag.ink { background: var(--ink); }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 3.15rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+      color: var(--ink-muted);
+      max-width: 860px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    /* Grids & Neo-Brutalist Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card.tint-ubuntu { background: var(--ubuntu-tint); }
+    .card.tint-sage { background: var(--sage-tint); }
+    .card.tint-cobalt { background: var(--cobalt-tint); }
+    .card.tint-amber { background: var(--amber-tint); }
+    .card.tint-sand { background: var(--cream-dark); }
+
+    .closing-card {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .closing-card .section-tag {
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      padding: 14px 28px;
+      margin-bottom: 0;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed rgba(24, 24, 27, 0.2);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      background: var(--ivory);
+      white-space: nowrap;
+    }
+
+    .badge.ubuntu { background: var(--ubuntu-tint); }
+    .badge.sage { background: var(--sage-tint); }
+    .badge.cobalt { background: var(--cobalt-tint); }
+    .badge.amber { background: var(--amber-tint); }
+
+    .card p, .card li {
+      font-size: 0.88rem;
+      color: #27272A;
+    }
+
+    .card ul {
+      padding-left: 18px;
+    }
+
+    .card li + li {
+      margin-top: 6px;
+    }
+
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 4px 0 6px;
+    }
+
+    .kpi-num span {
+      color: var(--ubuntu);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--cream-dark);
+      border: 1px solid rgba(24, 24, 27, 0.25);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    /* Math & Formula Box */
+    .formula-box {
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 10px 0;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Visual Bar Chart */
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background: var(--cream-dark);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-right: 1.5px solid var(--ink);
+    }
+
+    /* Tables */
+    .table-box {
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: left;
+    }
+
+    th {
+      font-family: var(--font-display);
+      font-weight: 700;
+      background: var(--cream-dark);
+      padding: 11px 14px;
+      border-bottom: var(--border);
+      border-right: 1.5px solid rgba(24, 24, 27, 0.15);
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1.5px solid rgba(24, 24, 27, 0.12);
+      border-right: 1.5px solid rgba(24, 24, 27, 0.1);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Stack Diagram for Distributed OS */
+    .stack-layer {
+      display: grid;
+      grid-template-columns: 185px 220px 1fr;
+      align-items: center;
+      gap: 14px;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 10px;
+      padding: 11px 16px;
+    }
+
+    .stack-layer + .stack-layer {
+      margin-top: 10px;
+    }
+
+    .stack-role {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      text-align: center;
+    }
+
+    .stack-tech {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .stack-desc {
+      font-size: 0.84rem;
+      color: #27272A;
+    }
+
+    /* Timeline Bar */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-top: 12px;
+    }
+
+    .tl-seg {
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      border-right: var(--border);
+    }
+
+    .tl-seg:last-child { border-right: none; }
+
+    /* Metadata Footer on Cover */
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .meta-chip {
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* Bottom Navigation Dock */
+    .nav-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 999px;
+      padding: 6px 10px;
+      z-index: 95;
+    }
+
+    .nav-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--cream-dark);
+      border-color: var(--ink);
+    }
+
+    .nav-btn.primary {
+      background: var(--ubuntu);
+      color: var(--ivory);
+      border: 1.5px solid var(--ink);
+    }
+
+    .nav-btn.primary:hover:not(:disabled) {
+      background: #d54816;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Slide Overview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 860px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow-lg);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: var(--border);
+    }
+
+    .slide-jump-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .jump-card {
+      text-align: left;
+      cursor: pointer;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-sans);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .jump-card:hover {
+      transform: translate(-1px, -1px);
+      background: var(--amber-tint);
+    }
+
+    .jump-card.current {
+      background: var(--ubuntu-tint);
+    }
+
+    .jump-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ubuntu);
+      margin-bottom: 3px;
+    }
+
+    .jump-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .slide { padding: 72px 18px 88px; align-items: flex-start; }
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .stack-layer { grid-template-columns: 1fr; gap: 6px; }
+      .timeline { grid-template-columns: 1fr; }
+      .tl-seg { border-right: none; border-bottom: var(--border); }
+      .tl-seg:last-child { border-bottom: none; }
+      .topbar { left: 16px; right: 16px; }
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; }
+      .topbar, .nav-dock, .progress-bar-wrap, .modal-backdrop { display: none !important; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto;
+        page-break-after: always;
+        min-height: 100vh;
+        padding: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-right">
+      <button class="index-toggle" id="openIndexBtn" type="button">Daftar Slide</button>
+      <div class="pill-box" id="slideCounter">01 / 11</div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" data-title="Sampul & Peta Materi">
+      <div class="slide-inner">
+        <h1>Analisis Sistem Operasi Linux Ubuntu</h1>
+        <div class="grid-4">
+          <div class="card tint-ubuntu">
+            <div class="card-head">
+              <div class="card-title">01. Analisis Performa</div>
+            </div>
+            <p>Fondasi Linux 7.0, penjadwal EEVDF, I/O asinkron <code>io_uring</code> vs <code>epoll</code>, sistem berkas, &amp; format paket.</p>
+          </div>
+          <div class="card tint-sage">
+            <div class="card-head">
+              <div class="card-title">02. Optimasi &amp; Klaster</div>
+            </div>
+            <p>Penyetelan <code>sched_ext</code>, <code>PREEMPT_RT</code>, <code>cgroup v2</code>, serta arsitektur MAAS, Juju, MicroK8s, &amp; Ceph.</p>
+          </div>
+          <div class="card tint-cobalt">
+            <div class="card-head">
+              <div class="card-title">03. PC vs 3 Mobile OS</div>
+            </div>
+            <p>Komparasi Linux Ubuntu Desktop melawan Android 16, iOS (XNU), dan HarmonyOS NEXT (HongMeng).</p>
+          </div>
+          <div class="card tint-amber">
+            <div class="card-head">
+              <div class="card-title">04. Tren Riset OS</div>
+            </div>
+            <p>Rust di kernel, eBPF <code>sched_ext</code>, memori terdisagregasi CXL, Confidential AI, AIOS, &amp; MicroVM.</p>
+          </div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-chip"><strong>Nama:</strong> Ilham Maulana S</div>
+          <div class="meta-chip"><strong>NIM:</strong> 51250003</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: FONDASI UBUNTU 26.04 LTS -->
+    <section class="slide" data-title="Fondasi Ubuntu 26.04 LTS & Benchmark">
+      <div class="slide-inner">
+        <span class="section-tag">01 / Analisis Performa OS</span>
+        <h2>Fondasi Ubuntu 26.04 LTS &amp; Tolok Ukur Generasional</h2>
+        <p class="lead">Meluncur 23 April 2026 dengan fokus pada efisiensi siklus prosesor, keamanan memori di ruang pengguna, serta sesi desktop modern.</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Spesifikasi &amp; Stack Inti</div>
+              <span class="badge ubuntu">Linux 7.0</span>
+            </div>
+            <ul>
+              <li><strong>Desktop:</strong> GNOME 50 kini <strong>Wayland-only</strong> (sesi X11 dihapus dari GDM).</li>
+              <li><strong>Syarat Minimum:</strong> Dual-core 2 GHz, RAM 6 GB (lantai 4 GB), &amp; penyimpanan 25 GB.</li>
+              <li><strong>Toolchain:</strong> GCC 15.2, LLVM 21, Python 3.13/3.14, APT 3.1/3.2 (riwayat <em>rollback</em>), &amp; OpenSSH 10.2 pasca-kuantum.</li>
+            </ul>
+          </div>
+          <div class="card tint-sage">
+            <div class="card-head">
+              <div class="card-title">Rustification Userspace</div>
+              <span class="badge">Memory Safety</span>
+            </div>
+            <div class="kpi-num">sudo-<span>rs</span></div>
+            <p>Utilitas C lawas diganti dengan implementasi aman memori berbasis Rust: <code>sudo-rs</code> dan <code>rust-coreutils</code> (<code>uutils</code>), disertai paket teroptimasi CPU modern <strong><code>amd64v3</code></strong>.</p>
+          </div>
+          <div class="card tint-amber">
+            <div class="card-head">
+              <div class="card-title">Temuan Phoronix (Apr 2026)</div>
+              <span class="badge">Empiris</span>
+            </div>
+            <div class="kpi-num">23,08<span> W</span></div>
+            <ul>
+              <li>Daya rata-rata AMD Strix Point turun dari 24,39 W (24.04.4) ke 23,08 W + grafis RDNA 3.5 &amp; <code>Cryptsetup</code> lebih cepat.</li>
+              <li>Grafis Intel Xe2 Lunar Lake naik ~17% YoY.</li>
+              <li><em>Catatan batas:</em> Regresi di Blender 5.1 &amp; dukungan Snapdragon X Elite masih lemah.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-seg" style="background: var(--ivory);"><strong>Dukungan Standar (5 Thn):</strong> Hingga April 2031</div>
+          <div class="tl-seg" style="background: var(--ubuntu-tint);"><strong>Ubuntu Pro ESM (10 Thn):</strong> Hingga April 2036</div>
+          <div class="tl-seg" style="background: var(--amber-tint);"><strong>Legacy Add-on (15 Thn):</strong> Hingga April 2041</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: PENJADWAL CPU CFS VS EEVDF -->
+    <section class="slide" data-title="Penjadwal CPU: CFS ke EEVDF">
+      <div class="slide-inner">
+        <span class="section-tag">01 / Analisis Performa OS</span>
+        <h2>Transisi Penjadwal CPU: CFS ke EEVDF</h2>
+        <p class="lead">Dari keadilan waktu eksekusi proporsional global (CFS) menuju keadilan keterlambatan proporsional (<em>proportional lag</em>) pada kernel Linux 6.6 hingga 7.0.</p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Mekanisme Matematis EEVDF</div>
+              <span class="badge ubuntu">Lag &amp; Deadline</span>
+            </div>
+            <p>Kernel menghitung apakah proses <em>p</em> berhak berjalan (<em>eligible</em>) berdasarkan selisih waktu virtual rata-rata sistem terhadap proses tersebut:</p>
+            <div class="formula-box">&alpha;<sub>p</sub>(t) = w<sub>p</sub> (&rho;&#772;(t) &minus; &rho;<sub>p</sub>(t)) &nbsp;|&nbsp; Syarat: &rho;<sub>p</sub>(t) &le; &rho;&#772;(t)</div>
+            <p>Dari semua tugas yang layak, EEVDF memilih tenggat virtual paling awal dengan durasi <em>timeslice</em> &tau;<sub>p</sub> yang dapat diminta lewat <code>sched_setattr()</code>:</p>
+            <div class="formula-box">&delta;<sub>p</sub> = (&tau;<sub>p</sub> / &lambda;<sub>p</sub>) + &rho;<sub>p</sub></div>
+          </div>
+          <div class="card tint-sand">
+            <div class="card-head">
+              <div class="card-title">Dampak Nyata &amp; Kasus Tepi Produksi</div>
+              <span class="badge cobalt">Mixed Workload</span>
+            </div>
+            <ul>
+              <li><strong>Mengatasi Kelemahan CFS:</strong> Tugas interaktif cukup meminta <em>timeslice</em> kecil agar cepat dilayani tanpa harus memakai kelas <em>real-time</em> yang berisiko mengganggu sistem.</li>
+              <li><strong>Beban Tunggal vs Campuran:</strong> Pada aplikasi tunggal yang memakai 99% CPU, throughput setara CFS. Keunggulan EEVDF muncul saat beban interaktif bersaing dengan kompilasi/kompresi di latar belakang (menekan <em>tail latency</em>).</li>
+              <li><strong>Realitas Lapangan (Meta):</strong> Armada iklan Meta sempat tertahan di kernel 6.4 akibat regresi latensi EEVDF di 6.9, lalu diatasi memakai kebijakan eBPF <code>sched_ext</code> yang memangkas latensi p99 sebesar <strong>28%</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: SUBSISTEM I/O ASINKRON -->
+    <section class="slide" data-title="Subsistem I/O: io_uring vs epoll">
+      <div class="slide-inner">
+        <span class="section-tag">01 / Analisis Performa OS</span>
+        <h2>Subsistem I/O Asinkron: <code>io_uring</code> vs <code>epoll</code> vs <code>libaio</code></h2>
+        <p class="lead">Peralihan dari model notifikasi kesiapan berbasis <em>syscall</em> berulang menuju antrean cincin memori bersama (<em>Submission &amp; Completion Queue</em>).</p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Tolok Ukur Server Maximus (Victor Bona)</div>
+              <span class="badge ubuntu">IPC Efficiency</span>
+            </div>
+            <p style="margin-bottom: 12px;">Keunggulan <code>io_uring</code> berasal dari <strong>efisiensi siklus CPU (IPC)</strong> akibat minimnya transisi user&ndash;kernel, bukan sekadar instruksi lebih sedikit:</p>
+            <div class="bar-row">
+              <div class="bar-label"><span>Syscall per Permintaan: epoll (2,02) vs io_uring (0,016)</span><span>126x lebih hemat</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 95%; background: var(--ubuntu);"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Konsumsi Siklus CPU/Req: epoll (54.147) vs io_uring (38.204)</span><span>+42% beban di epoll</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 70%; background: var(--cobalt);"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Instructions Per Cycle (IPC): io_uring (1,10) vs epoll (0,84)</span><span>+31% efisiensi CPU</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 82%; background: var(--sage);"></div></div>
+            </div>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--ink-muted);">Pada beban konstan moderat, latensi p99 relatif sama, tetapi <code>epoll</code> membakar CPU 1,29x&ndash;1,6x lebih banyak per permintaan.</p>
+          </div>
+          <div class="card tint-cobalt">
+            <div class="card-head">
+              <div class="card-title">Studi Akademik (VLDB 2026) &amp; Kapan Memilih epoll</div>
+              <span class="badge">Arsitektur</span>
+            </div>
+            <ul>
+              <li><strong>Naive Swap vs Ring-Engineered:</strong> Mengganti <code>epoll</code>/<code>libaio</code> secara naif hanya menaikkan throughput <strong>1,06x&ndash;1,10x</strong>.</li>
+              <li><strong>Optimasi Penuh:</strong> Memakai <em>registered buffers</em>, <em>batching</em>, &amp; <em>zero-copy</em> meningkatkan throughput acak 4 KiB <strong>3,4x&ndash;3,5x</strong> vs <code>libaio</code> dan <em>network shuffle</em> hingga <strong>2,3x&ndash;2,5x</strong> vs <code>epoll</code>.</li>
+              <li><strong>Keamanan Linux 7.0:</strong> Penambahan filter cBPF pada <code>io_uring</code> memperketat isolasi di produksi.</li>
+              <li><strong>Kapan Tetap Pakai <code>epoll</code>:</strong> Portabilitas BSD/macOS (<code>kqueue</code>), <em>event loop</em> kecil dengan <em>batch</em> minim, atau layanan mapan yang <em>tooling</em> observabilitasnya bergantung pada <code>epoll</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: FILESYSTEM, PACKAGING & PROFILING -->
+    <section class="slide" data-title="Sistem Berkas, Format Paket & Profiling">
+      <div class="slide-inner">
+        <span class="section-tag">01 / Analisis Performa OS</span>
+        <h2>Sistem Berkas, Format Aplikasi &amp; Pipeline Profiling</h2>
+        <div class="grid-3" style="margin-top: 10px;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Sistem Berkas Storage</div>
+              <span class="badge">I/O &amp; Integritas</span>
+            </div>
+            <ul>
+              <li><strong><code>ext4</code>:</strong> <em>In-place update</em>; latensi terendah untuk desktop &amp; DB, namun tanpa <em>checksum</em> maupun <em>snapshot</em>.</li>
+              <li><strong><code>Btrfs</code>:</strong> CoW + <em>subvolume</em> fleksibel; solid di disk tunggal/RAID 1, melemah di beban server berat.</li>
+              <li><strong><code>OpenZFS</code>:</strong> RAID-Z <em>self-healing</em> + <em>ARC cache</em> unggul di baca konkuren; butuh RAM &ge;8 GB.</li>
+              <li><strong><code>XFS</code> (Linux 7.0):</strong> Kini mendukung pemulihan mandiri otonom.</li>
+            </ul>
+          </div>
+          <div class="card tint-amber">
+            <div class="card-head">
+              <div class="card-title">Cold-Start: .deb vs Flatpak vs Snap</div>
+              <span class="badge">Desktop NVMe</span>
+            </div>
+            <div class="bar-row" style="margin-top: 8px;">
+              <div class="bar-label"><span><code>.deb</code> (APT Native)</span><span>Baseline tercepat</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 22%; background: var(--sage);"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span><code>Flatpak</code> (OSTree + bubblewrap)</span><span>+0,3&ndash;1 dtk (2,9 dtk)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 48%; background: var(--cobalt);"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span><code>Snap</code> (SquashFS loop mount)</span><span>+1&ndash;4 dtk (5,8 dtk)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 88%; background: var(--ubuntu);"></div></div>
+            </div>
+            <p style="font-size: 0.81rem;">Pada HDD lama, <em>cold-start</em> Snap bisa mencapai 10&ndash;20 dtk. Namun saat sudah berjalan (<em>warm</em>), performa hampir setara native (Steam Snap bahkan mencatat <em>1% low FPS</em> tinggi di sebagian gim).</p>
+          </div>
+          <div class="card tint-sage">
+            <div class="card-head">
+              <div class="card-title">Profiling Ilmiah: perf + eBPF</div>
+              <span class="badge">&lt;1% Overhead</span>
+            </div>
+            <ul>
+              <li><strong>1. Simbol Debug:</strong> Pasang <code>linux-tools-$(uname -r)</code>, <code>bpftrace</code>, &amp; <code>libc6-dbg</code>.</li>
+              <li><strong>2. Hardware PMU:</strong> <code>perf stat</code> hitung IPC &amp; <em>cache-misses</em>.</li>
+              <li><strong>3. On-CPU Flame Graph:</strong> <code>perf record -F 99 -a -g</code>.</li>
+              <li><strong>4. Scheduler/Syscall:</strong> <code>perf sched latency</code> &amp; <code>perf trace</code>.</li>
+              <li><strong>5. Off-CPU Wait:</strong> <code>offcputime-bpfcc</code> tangkap <em>lock contention</em> &amp; tunggu I/O di <em>ring buffer</em> kernel.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: OPTIMASI LOKAL UBUNTU -->
+    <section class="slide" data-title="Optimasi OS Tingkat Lokal">
+      <div class="slide-inner">
+        <span class="section-tag sage">02 / Optimasi &amp; Sistem Terdistribusi</span>
+        <h2>Strategi Optimasi Lokal Ubuntu 26.04 LTS</h2>
+        <p class="lead">Penyesuaian kebijakan kernel, determinisme latensi, set instruksi CPU, dan kontrol sumber daya terpadu tanpa kompilasi ulang kernel.</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Hot-Swap Penjadwal <code>sched_ext</code></div>
+              <span class="badge sage">Runtime eBPF</span>
+            </div>
+            <ul>
+              <li><strong><code>scx_lavd</code>:</strong> Prioritas tugas interaktif &amp; menjaga stabilitas <em>1% low FPS</em> gim.</li>
+              <li><strong><code>scx_rusty</code>:</strong> <em>Work-stealing</em> untuk throughput tinggi (uji <em>Foulkes Cloud</em>: 5&ndash;7x kompilasi paralel vs CFS; skor sintetis Geekbench relatif setara).</li>
+              <li><strong><code>scx_layered</code>:</strong> Isolasi utas jalur kritis pada server produksi.</li>
+              <li><em>Aman:</em> <em>Watchdog</em> kernel otomatis kembali ke EEVDF bila program eBPF gagal.</li>
+            </ul>
+          </div>
+          <div class="card tint-ubuntu">
+            <div class="card-head">
+              <div class="card-title">Determinisme &amp; Low-Latency</div>
+              <span class="badge">PREEMPT_RT</span>
+            </div>
+            <ul>
+              <li><strong>Paket <code>lowlatency-kernel</code>:</strong> Menggantikan <code>linux-lowlatency</code> dengan penyetelan parameter <em>boot</em> GRUB di atas <code>linux-generic</code>.</li>
+              <li><strong>Real-Time Ubuntu (Pro):</strong> Kernel <code>PREEMPT_RT</code> berbasis prioritas penuh untuk robotika &amp; telko.</li>
+              <li><strong>Penyetelan Lanjutan:</strong> Isolasi inti CPU via <code>cpusets</code>, pengaturan <em>IRQ affinity</em>, &amp; timer interupsi 1000 Hz.</li>
+            </ul>
+          </div>
+          <div class="card tint-sand">
+            <div class="card-head">
+              <div class="card-title">ISA, Cgroup v2 &amp; I/O Tuning</div>
+              <span class="badge">Sistem Inti</span>
+            </div>
+            <ul>
+              <li><strong><code>amd64v3</code>:</strong> Biner terkompilasi memanfaatkan set instruksi x86-64 modern.</li>
+              <li><strong><code>cgroup v2</code> Tunggal:</strong> <code>cgroup v1</code> dihapus penuh; kendali CPU, RAM, &amp; bobot I/O terpadu di systemd v259.</li>
+              <li><strong><code>/tmp</code> di <code>tmpfs</code>:</strong> Berkas sementara di RAM mengurangi keausan SSD.</li>
+              <li><strong>Peringatan <code>SQPOLL</code>:</strong> Hindari mengaktifkan <code>SQPOLL</code> <code>io_uring</code> sembarangan agar tidak mencuri inti CPU beban campuran.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: SISTEM TERDISTRIBUSI CANONICAL -->
+    <section class="slide" data-title="Arsitektur Sistem Terdistribusi Ubuntu">
+      <div class="slide-inner">
+        <span class="section-tag sage">02 / Optimasi &amp; Sistem Terdistribusi</span>
+        <h2>Tumpukan Infrastruktur Terdistribusi Canonical</h2>
+        <p class="lead">Dari penyediaan server fisik hingga klaster kontainer High Availability dan penyimpanan terdistribusi yang dikelola secara deklaratif.</p>
+        <div class="stack-layer">
+          <div class="stack-role" style="background: var(--amber-tint);">Lapisan Cloud &amp; VM</div>
+          <div class="stack-tech">MicroCloud &amp; OpenStack</div>
+          <div class="stack-desc">Menggabungkan <strong>LXD</strong> (VM/kontainer), <strong>MicroCeph</strong>, dan <strong>MicroOVN</strong> dalam paket Snap otomatis dengan desain referensi 3 NVMe per host (OS, lokal, penyimpanan klaster).</div>
+        </div>
+        <div class="stack-layer">
+          <div class="stack-role" style="background: var(--cobalt-tint);">Orkestrasi Kontainer</div>
+          <div class="stack-tech">MicroK8s &amp; Canonical K8s</div>
+          <div class="stack-desc"><strong>MicroK8s</strong> memakai <strong>Dqlite</strong> (SQLite terdistribusi) untuk HA otomatis mulai &ge;3 node; <strong>Canonical K8s</strong> dioptimalkan untuk produksi skala besar dengan CNI Calico.</div>
+        </div>
+        <div class="stack-layer">
+          <div class="stack-role" style="background: var(--sage-tint);">Storage Terdistribusi</div>
+          <div class="stack-tech">MicroCeph &amp; Ceph (RBD)</div>
+          <div class="stack-desc">Mendukung arsitektur <em>hyperconverged</em> maupun <em>disaggregated</em> (RGW/MDS terdedikasi) dan terintegrasi langsung ke PVC Kubernetes melalui driver <code>ceph-csi</code>.</div>
+        </div>
+        <div class="stack-layer">
+          <div class="stack-role" style="background: var(--ubuntu-tint);">Otomasi &amp; Siklus Hidup</div>
+          <div class="stack-tech">Juju &amp; Charms + COS</div>
+          <div class="stack-desc">Mengatur penyebaran &amp; relasi lintas model (<em>Cross-Model Relations</em>), dipantau lewat <strong>Canonical Observability Stack (COS)</strong> dan <strong>Landscape</strong>; pembaruan/rollback server atomik via Snap (<code>sudo snap revert</code>).</div>
+        </div>
+        <div class="stack-layer">
+          <div class="stack-role" style="background: var(--cream-dark);">Provisioning Fisik</div>
+          <div class="stack-tech">MAAS (Metal as a Service)</div>
+          <div class="stack-desc">Mengotomatiskan PXE <em>boot</em>, pemartisian disk, instalasi Ubuntu, dan segregasi jaringan multi-VLAN pada server <em>bare-metal</em>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: KOMPARASI PC VS 3 MOBILE OS (MATRIX) -->
+    <section class="slide" data-title="Komparasi Ubuntu vs 3 Mobile OS (Matrix)">
+      <div class="slide-inner">
+        <span class="section-tag cobalt">03 / PC vs Mobile OS</span>
+        <h2>Matriks Perbandingan: Linux Ubuntu vs Tiga Mobile OS</h2>
+        <p class="lead">Membandingkan arsitektur sistem operasi PC terbuka dengan tiga pendekatan kernel seluler: Linux termodifikasi, hibrida Unix tertutup, dan mikrokernel terdistribusi.</p>
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 14%;">Dimensi</th>
+                <th style="width: 22%;">Linux Ubuntu 26.04 (PC)</th>
+                <th style="width: 21%;">Android 16 (Mobile 1)</th>
+                <th style="width: 21%;">iOS (Mobile 2)</th>
+                <th style="width: 22%;">HarmonyOS NEXT (Mobile 3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tipe &amp; Basis Kernel</strong></td>
+                <td>Monolitik <strong>Linux 7.0</strong> standar dengan modul dinamis.</td>
+                <td>Linux termodifikasi via <strong>GKI</strong> (*Generic Kernel Image*) + IPC <strong>Binder</strong>.</td>
+                <td>Kernel <strong>XNU</strong> di atas lapisan dasar berbasis Unix tertutup.</td>
+                <td>Mikrokernel <strong>HongMeng</strong> independen; menghapus basis AOSP/Linux sejak versi 5.</td>
+              </tr>
+              <tr>
+                <td><strong>Keterikatan Hardware</strong></td>
+                <td>Sangat modular (x86-64, ARM64, RISC-V, hingga IBM Z).</td>
+                <td>Beragam SoC ARM lintas vendor melalui standar GKI &amp; lapisan HAL.</td>
+                <td>Terikat eksklusif pada silikon <strong>Apple Silicon</strong> &amp; <strong>Secure Enclave</strong>.</td>
+                <td>Lintas perangkat (ponsel, tablet, jam, kendaraan) via <em>driver container</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Memori &amp; Eksekusi</strong></td>
+                <td>Multitasking penuh, <code>tmpfs</code>, <em>swap/zram</em>, EEVDF &amp; <code>sched_ext</code>.</td>
+                <td>Isolasi <em>namespace</em> &amp; efisiensi memori ditingkatkan untuk beban mobile + kontainer.</td>
+                <td>Komputasi &amp; grafis (SpringBoard) dioptimalkan vertikal di silikon Apple.</td>
+                <td>Kompilasi AOT <strong>Ark Compiler</strong> &amp; Ark Engine (klaim vendor: +30% mulus, -20% daya).</td>
+              </tr>
+              <tr>
+                <td><strong>Keamanan &amp; Isolasi</strong></td>
+                <td>Hak penuh <code>sudo-rs</code>, AppArmor, &amp; portal izin XDG.</td>
+                <td><em>Sandboxing</em> proses Linux, <em>namespace</em>, &amp; migrasi komponen Binder/HAL ke Rust.</td>
+                <td>Ekosistem perangkat keras/lunak terkontrol ketat oleh Secure Enclave.</td>
+                <td>Verifikasi formal TEE &amp; izin granular (akses berkas/sensor hanya saat aktif).</td>
+              </tr>
+              <tr>
+                <td><strong>Ekosistem &amp; ABI</strong></td>
+                <td><code>.deb</code>, Snap, Flatpak, AppImage, terminal &amp; kompilator penuh.</td>
+                <td>Berkas <code>.apk</code> &amp; Google Play Store (&gt;3 juta aplikasi).</td>
+                <td>Distribusi aplikasi tertutup di bawah kontrol penuh Apple.</td>
+                <td>Hanya native <code>.app</code> (ArkTS/ArkUI/Cangjie/NDK; &gt;350 ribu app Mar 2026); tanpa APK.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: ANALISIS MENDALAM PC VS MOBILE OS -->
+    <section class="slide" data-title="Dua Arah Evolusi: Konvergensi vs Divergensi">
+      <div class="slide-inner">
+        <span class="section-tag cobalt">03 / PC vs Mobile OS</span>
+        <h2>Kedaulatan Pengguna &amp; Dua Arah Evolusi Arsitektur</h2>
+        <p class="lead">Di balik perbedaan batasan termal dan baterai, Android 16 dan HarmonyOS NEXT justru bergerak ke arah yang bertolak belakang terhadap Linux desktop.</p>
+        <div class="grid-3">
+          <div class="card tint-sage">
+            <div class="card-head">
+              <div class="card-title">Android 16: Konvergensi ke Linux</div>
+              <span class="badge">Merapat</span>
+            </div>
+            <ul>
+              <li>Kematangan <strong>GKI</strong> dan isolasi <em>namespace</em> membuat lingkungan Debian penuh (via Termux/kontainer) berjalan makin stabil di ponsel.</li>
+              <li>Sebaliknya, Android 16 dapat dijalankan mulus di desktop Ubuntu lewat <strong>Waydroid</strong> memanfaatkan modul kernel <code>binder</code> &amp; <code>ashmem</code>.</li>
+            </ul>
+          </div>
+          <div class="card tint-ubuntu">
+            <div class="card-head">
+              <div class="card-title">HarmonyOS NEXT: Mikrokernel Terdistribusi</div>
+              <span class="badge">Memutus AOSP</span>
+            </div>
+            <ul>
+              <li>Menghapus lapisan AOSP demi <strong>HongMeng Microkernel</strong> &amp; <strong>DSoftBus</strong> (<em>Cross-Device App Continuity</em> &amp; <em>Atomic Services</em>).</li>
+              <li><strong>Riset OSDI 2024:</strong> Mencatat waktu buka aplikasi ponsel <strong>17% lebih cepat</strong>, <em>frame drop</em> turun <strong>10%</strong>, dan waktu <em>boot</em> sistem kendaraan <strong>60% lebih cepat</strong>.</li>
+            </ul>
+          </div>
+          <div class="card tint-sand">
+            <div class="card-head">
+              <div class="card-title">iOS: Integrasi Vertikal Tertutup</div>
+              <span class="badge">Apple Silicon</span>
+            </div>
+            <ul>
+              <li>Mengunci perangkat lunak pada kapabilitas silikon proprietary Apple dan <strong>Secure Enclave</strong>.</li>
+              <li><strong>Temuan Proyek Riset HackiOS:</strong> Kernel sumber terbuka XNU &amp; antarmuka <em>SpringBoard</em> dapat di-<em>boot</em> pada Snapdragon untuk riset, namun fitur berbasis Secure Enclave tetap gagal direplikasi.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-head">
+            <div class="card-title">Prinsip Pembeda Utama terhadap Ubuntu Desktop</div>
+            <span class="badge cobalt">Filosofi Desain</span>
+          </div>
+          <p>Ubuntu menempatkan pengguna sebagai administrator penuh (<code>sudo-rs</code>) yang bebas memodifikasi kernel, menyusun perangkat lunak secara lokal, dan menginstal biner dari mana pun. Sebaliknya, ketiga OS seluler membatasi kebebasan latar belakang dan akses sistem demi ketahanan baterai, stabilitas termal, serta keamanan data pengguna di perangkat bergerak.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: TREN RISET OS MASA DEPAN -->
+    <section class="slide" data-title="Tren Riset Sistem Operasi (2024-2026)">
+      <div class="slide-inner">
+        <span class="section-tag ink">04 / Tren Riset Masa Depan</span>
+        <h2>Lima Pilar Riset Sistem Operasi Mutakhir (2024&ndash;2026)</h2>
+        <p class="lead">Sintesis perkembangan dari upstream Linux 7.0 serta publikasi sistem terkemuka (OSDI, SOSP, ASPLOS, dan USENIX).</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">1. Rust-for-Linux</div>
+              <span class="badge sage">Linux 7.0</span>
+            </div>
+            <p>Stabil permanen sejak Linux 7.0. Fokus membangun driver &amp; subsistem baru bebas <em>use-after-free</em> &amp; <em>buffer overflow</em>: <strong>Android Binder</strong>, GPU Apple <strong>Asahi</strong>, NVIDIA <strong>Nova</strong>, Arm <strong>Tyr</strong>, serta abstraksi NVMe/GPIO.</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">2. Programmable Kernel</div>
+              <span class="badge cobalt">eBPF</span>
+            </div>
+            <p>Kebijakan kernel dimuat dinamis dari userspace: penjadwal <code>sched_ext</code> (dipakai Meta untuk armada iklan &amp; pelatihan AI), filter cBPF <code>io_uring</code>, serta sandbox <code>failfs</code> &amp; <code>fchroot(2)</code> di Linux 7.0&ndash;7.3.</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">3. Memori Terdisagregasi CXL</div>
+              <span class="badge ubuntu">OSDI / ASPLOS</span>
+            </div>
+            <p>Kolam memori lintas host via CXL 3.x &amp; RDMA mengurangi <em>stranded memory</em>: <strong>FineMem</strong> (-95% latensi alokasi), <strong>Tigon</strong> (2,5x&ndash;18,5x TPC-C), plus alokator <strong>Nomad</strong>, <strong>DRust</strong>, <strong>Cxlalloc</strong>, &amp; <strong>PIPM</strong>.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 16px;">
+          <div class="card tint-amber">
+            <div class="card-head">
+              <div class="card-title">4. Confidential Computing &amp; Confidential AI</div>
+              <span class="badge">TEE + RFC 9334</span>
+            </div>
+            <p>Enkripsi data saat diproses (<em>data in use</em>) di silikon lewat <strong>Intel TDX</strong>, <strong>AMD SEV-SNP</strong>, &amp; <strong>NVIDIA H100 CC</strong> dengan atestasi kriptografis. Tantangan riset (termasuk CDB di OSDI 2026) adalah menekan penalti: SEV-SNP rata-rata 2&ndash;10% overhead, namun bisa memicu lonjakan latensi memori hingga 5x &amp; <em>context-switch</em> 400%.</p>
+          </div>
+          <div class="card tint-ubuntu">
+            <div class="card-head">
+              <div class="card-title">5. AIOS &amp; Isolasi MicroVM</div>
+              <span class="badge">Agent OS</span>
+            </div>
+            <p><strong>AIOS</strong> memisahkan penjadwalan agen LLM (<code>llm_generate</code>, <code>mem_alloc</code>) agar tidak terjadi <em>starvation</em> antrean. Untuk mengeksekusi kode tak terpercaya, <strong>Firecracker</strong> mencatat <em>cold-boot</em> <strong>&lt;125 ms</strong>, <em>overhead</em> <strong>&lt;5 MiB</strong>, &amp; kepadatan 4.500+ VM/host (tanpa dukungan <em>GPU passthrough</em>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: KESIMPULAN & PENUTUP -->
+    <section class="slide" data-title="Sintesis & Kesimpulan">
+      <div class="slide-inner">
+        <span class="section-tag">Penutup &amp; Sintesis</span>
+        <h2>Kesimpulan Utama Kajian Linux Ubuntu</h2>
+        <p class="lead">Keseimbangan antara keterbukaan kendali, efisiensi perangkat keras modern, dan kesiapan arsitektur terdistribusi menuju komputasi era AI.</p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Empat Simpulan Strategis</div>
+              <span class="badge sage">Ringkasan</span>
+            </div>
+            <ul>
+              <li><strong>Performa Kontekstual:</strong> Lonjakan <code>io_uring</code>, stabilitas EEVDF, dan penalti <em>cold-start</em> paket ditentukan oleh manajemen <em>buffer</em> serta pola beban kerja nyata, bukan angka sintetis tunggal.</li>
+              <li><strong>Skalabilitas Terpadu:</strong> Ubuntu menjembatani penyetelan mesin tunggal (<code>sched_ext</code>, <code>cgroup v2</code>) dengan orkestrasi klaster (MAAS, Juju, MicroK8s Dqlite, MicroCeph).</li>
+              <li><strong>Spektrum Desktop vs Mobile:</strong> Ubuntu unggul dalam kedaulatan pengguna, sementara Android 16 mendekat via GKI dan HarmonyOS NEXT menempuh jalur mikrokernel.</li>
+              <li><strong>Masa Depan Kernel:</strong> Rust, eBPF, memori CXL, TEE, dan MicroVM membentuk standar baru sistem operasi aman berlatensi rendah.</li>
+            </ul>
+          </div>
+          <div class="card tint-amber closing-card" style="display: flex; flex-direction: column;">
+            <span class="section-tag ink">Terima Kasih</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav-dock" aria-label="Navigasi Slide">
+    <button class="nav-btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="nav-btn" id="fullscreenBtn" type="button" aria-label="Masuk layar penuh">Full Screen</button>
+    <button class="nav-btn primary" id="nextBtn" type="button">Next &rarr;</button>
+  </nav>
+
+  <!-- Modal Daftar Slide -->
+  <div class="modal-backdrop" id="indexModal" role="dialog" aria-modal="true" aria-label="Daftar Slide">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 style="font-size: 1.25rem; margin: 0;">Daftar Slide Presentasi (11 Slide)</h2>
+        <button class="index-toggle" id="closeIndexBtn" type="button">Tutup &times;</button>
+      </div>
+      <div class="slide-jump-grid" id="slideJumpGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const counter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const indexModal = document.getElementById('indexModal');
+      const openIndexBtn = document.getElementById('openIndexBtn');
+      const closeIndexBtn = document.getElementById('closeIndexBtn');
+      const slideJumpGrid = document.getElementById('slideJumpGrid');
+      let currentIndex = 0;
+
+      function renderJumpMenu() {
+        slideJumpGrid.innerHTML = '';
+        slides.forEach((slide, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jump-card' + (i === currentIndex ? ' current' : '');
+          const num = String(i + 1).padStart(2, '0');
+          const title = slide.getAttribute('data-title') || `Slide ${num}`;
+          btn.innerHTML = `<div class="jump-num">SLIDE ${num}</div><div class="jump-name">${title}</div>`;
+          btn.addEventListener('click', () => {
+            updateDeck(i);
+            indexModal.classList.remove('open');
+          });
+          slideJumpGrid.appendChild(btn);
+        });
+      }
+
+      function updateDeck(index) {
+        currentIndex = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === currentIndex);
+          if (i === currentIndex) slide.scrollTop = 0;
+        });
+
+        const cur = String(currentIndex + 1).padStart(2, '0');
+        const tot = String(slides.length).padStart(2, '0');
+        counter.textContent = `${cur} / ${tot}`;
+        progressFill.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === slides.length - 1;
+        window.location.hash = `slide-${currentIndex + 1}`;
+        renderJumpMenu();
+      }
+
+      prevBtn.addEventListener('click', () => updateDeck(currentIndex - 1));
+      nextBtn.addEventListener('click', () => updateDeck(currentIndex + 1));
+      fullscreenBtn.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (error) {
+          console.error('Gagal mengubah mode layar penuh:', error);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFullscreen = Boolean(document.fullscreenElement);
+        fullscreenBtn.textContent = isFullscreen ? 'Keluar Full Screen' : 'Full Screen';
+        fullscreenBtn.setAttribute('aria-label', isFullscreen ? 'Keluar dari layar penuh' : 'Masuk layar penuh');
+      });
+
+      openIndexBtn.addEventListener('click', () => {
+        renderJumpMenu();
+        indexModal.classList.add('open');
+      });
+      closeIndexBtn.addEventListener('click', () => indexModal.classList.remove('open'));
+      indexModal.addEventListener('click', (e) => {
+        if (e.target === indexModal) indexModal.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && indexModal.classList.contains('open')) {
+          indexModal.classList.remove('open');
+          return;
+        }
+        if (e.key === 'Escape' && document.fullscreenElement) {
+          document.exitFullscreen().catch((error) => {
+            console.error('Gagal keluar dari layar penuh:', error);
+          });
+          return;
+        }
+        if (indexModal.classList.contains('open')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (e.target.tagName !== 'BUTTON') e.preventDefault();
+          updateDeck(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          updateDeck(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          updateDeck(0);
+        } else if (e.key === 'End') {
+          updateDeck(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'g') {
+          renderJumpMenu();
+          indexModal.classList.add('open');
+        }
+      });
+
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (indexModal.classList.contains('open')) return;
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) {
+          if (diff > 0) updateDeck(currentIndex + 1);
+          else updateDeck(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        updateDeck(parseInt(hashMatch[1], 10) - 1);
+      } else {
+        updateDeck(0);
+      }
+    })();
+  </script>
+</body>
+</html>
